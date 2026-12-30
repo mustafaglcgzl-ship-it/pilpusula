@@ -24,6 +24,16 @@ Derlemek ve iPhone'a yüklemek için Mac'te Xcode gerekir:
 
 Yerel uygulama da iOS'un paylaşmadığı pil sıcaklığını veya uygulama bazlı tüketimi okuyamaz; şarjı otomatik olarak durduramaz.
 
+## Mac olmadan iPhone'da pil yüzdesi
+
+iOS Safari canlı pil API'sini sunmaz. Tek seferlik gerçek pil yüzdesini sayfada göstermek için iPhone'daki **Kestirmeler** uygulamasında bir kestirme oluşturun:
+
+1. **Pil Düzeyini Al** eylemini ekleyin.
+2. Bir **URL** eylemi ekleyip `https://raw.githack.com/mustafaglcgzl-ship-it/pilpusula/main/index.html?battery=` adresinin sonuna **Pil Düzeyi** değişkenini ekleyin.
+3. Sonuna **URL'leri Aç** eylemini ekleyin ve kestirmeyi çalıştırın.
+
+Her çalıştırma, pil yüzdesini o an için sayfaya aktarır; arka planda veya sürekli ölçüm yapmaz. Şarj durumu, pil sıcaklığı ve uygulama bazlı tüketim bu yolla da alınamaz.
+
 ## GitHub Pages ile herkese açık yayınlama
 
 1. GitHub'da **public** bir depo oluşturun. Depo adı `pilpusula` olursa adres `https://KULLANICI.github.io/pilpusula/` olur.

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pilpusula-v4";
+const CACHE_NAME = "pilpusula-v5";
 const APP_FILES = ["./", "./index.html", "./style.css", "./app.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {

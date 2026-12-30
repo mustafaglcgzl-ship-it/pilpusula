@@ -5,14 +5,23 @@ const historyKey = "pilpusula-history";
 let manualLevel = 72;
 let batteryIsCharging = false;
 let liveBatteryAvailable = false;
+let shortcutBatteryLevel = null;
 let history = [];
 let sessionSamples = [];
 
 try {
   const savedLevel = Number(localStorage.getItem(preferenceKey));
-  if (Number.isFinite(savedLevel) && savedLevel >= 1 && savedLevel <= 100) manualLevel = savedLevel;
+  if (Number.isFinite(savedLevel) && savedLevel >= 0 && savedLevel <= 100) manualLevel = savedLevel;
 } catch (error) {
   console.error("Kaydedilmiş pil yüzdesi okunamadı:", error);
+}
+const shortcutLevel = new URLSearchParams(location.search).get("battery");
+if (shortcutLevel !== null) {
+  const parsedLevel = Number(shortcutLevel.trim().replace(/%$/, ""));
+  if (Number.isFinite(parsedLevel) && parsedLevel >= 0 && parsedLevel <= 100) {
+    shortcutBatteryLevel = Math.round(parsedLevel);
+    manualLevel = shortcutBatteryLevel;
+  }
 }
 range.value = String(manualLevel);
 
@@ -97,7 +106,7 @@ function recordObservation(level, force = false) {
 }
 
 function render() {
-  const level = Math.max(1, Math.min(100, manualLevel));
+  const level = Math.max(0, Math.min(100, manualLevel));
   const observedRate = getObservedRate();
   const estimatedRate = observedRate || 12;
   const remaining = level / estimatedRate;
@@ -140,10 +149,12 @@ function render() {
     tipTitle.textContent = "Pil durumu iyi";
     tipCopy.textContent = "Kullanmadığın uygulamaların arka plan yenilemesini kapatmak tüketimi azaltmaya yardımcı olabilir.";
   }
-  const percent = ((level - 1) / 99) * 100;
+  const percent = level;
   range.style.background = `linear-gradient(to right, #55aa7b 0%, #55aa7b ${percent}%, #e8efea ${percent}%, #e8efea 100%)`;
   try {
-    localStorage.setItem(preferenceKey, String(manualLevel));
+    if (shortcutBatteryLevel === null) {
+      localStorage.setItem(preferenceKey, String(manualLevel));
+    }
   } catch (error) {
     console.error("Pil yüzdesi kaydedilemedi:", error);
   }
@@ -151,6 +162,13 @@ function render() {
 
 range.addEventListener("input", () => {
   manualLevel = Number(range.value);
+  if (shortcutBatteryLevel !== null) {
+    shortcutBatteryLevel = null;
+    document.querySelector("#battery-caption").textContent = "Elle girilen pil seviyesi";
+    document.querySelector("#battery-source").textContent =
+      "Bu tarayıcı canlı pil verisini paylaşmıyor. iPhone'da Kestirmeler ile gerçek yüzdeyi aktarabilir veya elle girebilirsin.";
+    document.querySelector("#connection-label").textContent = "Elle girilen değer";
+  }
   render();
 });
 
@@ -161,9 +179,17 @@ checks.forEach((checkbox) => checkbox.addEventListener("change", () => {
 
 async function connectBattery() {
   if (!("getBattery" in navigator)) {
-    document.querySelector("#battery-source").textContent =
-      "Bu tarayıcı canlı pil verisini paylaşmıyor. Yüzdeyi kaydırıcıdan gir; sıcaklık ve arka plan uygulamaları okunamaz.";
-    document.querySelector("#battery-caption").textContent = "Elle girilen pil seviyesi";
+    if (shortcutBatteryLevel !== null) {
+      document.querySelector("#battery-source").textContent =
+        "iPhone Kestirmeler'den alınan gerçek pil yüzdesi. Bu, Kestirme çalıştırıldığı andaki tek seferlik ölçümdür; canlı güncellenmez.";
+      document.querySelector("#battery-caption").textContent = "Kestirmeler'den alınan pil yüzdesi";
+      document.querySelector("#charging-status").textContent = "Şarj durumu alınamıyor";
+      document.querySelector("#connection-label").textContent = "Kestirme pil ölçümü";
+    } else {
+      document.querySelector("#battery-source").textContent =
+        "Bu tarayıcı canlı pil verisini paylaşmıyor. iPhone'da Kestirmeler ile gerçek yüzdeyi aktarabilir veya elle girebilirsin.";
+      document.querySelector("#battery-caption").textContent = "Elle girilen pil seviyesi";
+    }
     return;
   }
 
