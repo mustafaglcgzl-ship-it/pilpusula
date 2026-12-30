@@ -1,33 +1,5 @@
-# PilPusula
 
-PilPusula, masaüstü ve iPhone'da kurulabilen, çevrimdışı açılabilen bir web uygulamasıdır. Derleme veya Xcode gerekmez.
 
-## iPhone'a ekleme
+## iPhone'da gerçek pil verisi
 
-1. Uygulama dosyalarını HTTPS destekleyen bir statik web barındırma hizmetine yükleyin.
-2. iPhone'da yayınlanan HTTPS adresini **Safari** ile açın.
-3. **Paylaş** düğmesine, ardından **Ana Ekrana Ekle** seçeneğine dokunun.
-
-## Windows masaüstüne ekleme
-
-Uygulamayı HTTPS adresinde Chrome veya Edge ile açın ve adres çubuğundaki yükleme simgesini ya da sayfadaki **Uygulamayı yükle** düğmesini kullanın.
-
-## GitHub Pages ile herkese açık yayınlama
-
-1. GitHub'da **public** bir depo oluşturun. Depo adı `pilpusula` olursa adres `https://KULLANICI.github.io/pilpusula/` olur.
-2. Bu projedeki `index.html`, `style.css`, `app.js`, `manifest.json`, `service-worker.js`, `icon.svg`, `icon-192.png`, `icon-512.png` ve `.github/workflows/pages.yml` dosyalarını depoya yükleyin. Başka kişisel dosyaları eklemeyin.
-3. Depoda **Settings → Pages → Build and deployment → Source → GitHub Actions** seçin.
-4. `main` veya `master` dalına yükleme yapınca Actions yayını başlatır. Tamamlanınca adres **Settings → Pages** bölümünde görünür.
-
-## Yerel önizleme
-
-Bilgisayarda Python kuruluysa proje klasöründe `python -m http.server 8000` komutunu çalıştırıp `http://localhost:8000` adresini açın. Bu adres yalnızca aynı bilgisayardaki önizleme içindir; iPhone'a yüklemek için HTTPS üzerinde yayın gerekir.
-
-## Cihaz erişimi ve tahminler
-
-- Tarayıcı canlı pil yüzdesi ve şarj bilgisini destekliyorsa gösterilir; desteklemiyorsa yüzde elle girilebilir.
-- iOS/web uygulamaları arka plan uygulamalarını kapatamaz, sıcaklığı okuyamaz veya şarjı %80'de kesip daha sonra başlatamaz.
-- Kalan süre, yeterli gerçek ölçüm yoksa saatte yaklaşık %12 tüketim varsayımıyla hesaplanır; canlı pil verisi destekleniyorsa uygulama açıkken alınan son ölçümlerden hız tahmini yapılır.
-- Pil trendi yalnızca uygulama açıkken ve canlı pil verisi desteklenince kaydedilir. Ölçüm geçmişi ve elle girilen pil yüzdesi bu tarayıcıda saklanır; uygulama kapalıyken veya iOS'un pil verisi sunmadığı yerde trend ölçülmez.
-- İki yıllık görünüm, şu anki şarjın gün içinde tüketilen miktarı temsil ettiğini varsayan kaba bir senaryodur; 500 tam döngüde %20 kapasite kaybı kabul eder. Pil yüzdesi tek başına gerçek pil sağlığını veya kullanım alışkanlığını göstermez; bu değerler kesin ölçüm değildir.
-- Hesap veya uzaktaki bir sunucuya veri gönderimi yoktur.
+Web/PWA sürümü iOS Safari'den gerçek pil yüzdesi alamaz; bu nedenle iPhone'da elle girilen değer gösterilebilir. Gerçek pil yüzdesi ve şarj durumu için Mac'te Xcode ile derlenen [yerel iOS uygulamasına](./ios/README.md) bakın. Pil sıcaklığı, diğer uygulamaların tüketimi ve şarjı %80'de otomatik durdurma iOS uygulamalarına açık değildir.
