@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8f6">
+  <meta name="description" content="Pil düzeyini takip edin, kullanımınıza göre kalan süreyi tahmin edin ve pil tasarrufu önerileri alın.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PilPusula">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+  <title>PilPusula — Pil asistanı</title>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="PilPusula ana sayfa">
+        <img src="./icon.svg" alt="" width="42" height="42">
+        <span>Pil<span class="brand-light">Pusula</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-state"><span class="live-dot"></span><span id="connection-label">Tahmini görünüm</span></span>
+        <button class="install-button" id="install-button" type="button" hidden>Uygulamayı yükle</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">CİHAZIN İÇİN KÜÇÜK BİR PİL REHBERİ</p>
+          <h1>Pilini daha <span>bilinçli</span> kullan.</h1>
+          <p class="intro-copy">Pil durumunu izle, güncel seviyene uygun öneriler al ve cihaz açıkken pilindeki değişimi gör.</p>
+        </div>
+        <div class="date-chip"><span class="sun-icon" aria-hidden="true">✦</span> Bugünün pil özeti</div>
+      </section>
+
+      <section class="dashboard" aria-label="Pil özeti">
+        <article class="card battery-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">ŞU ANKİ DURUM</p>
+              <h2>Cihaz pili</h2>
+            </div>
+            <span class="status-pill" id="charging-status">Durum bekleniyor</span>
+          </div>
+
+          <div class="battery-main">
+            <div class="battery-visual" aria-hidden="true">
+              <div class="battery-cap"></div>
+              <div class="battery-body"><div class="battery-fill" id="battery-fill"></div><span class="bolt">↯</span></div>
+            </div>
+            <div class="battery-reading">
+              <div class="percent-line"><span id="battery-percent">72</span><span class="percent-sign">%</span></div>
+              <p id="battery-caption">Pil seviyesi tahmini</p>
+            </div>
+          </div>
+
+          <div class="range-wrap">
+            <div class="range-label"><label for="battery-range">Pil yüzdesi</label><span id="range-value">72%</span></div>
+            <input id="battery-range" type="range" min="1" max="100" value="72" aria-label="Pil yüzdesini ayarla">
+            <p class="micro-copy" id="battery-source">Canlı pil verisi desteklenirse otomatik gösterilir; desteklenmezse kaydırıcıdan güncelleyebilirsin.</p>
+            <p class="micro-copy" id="remaining-source">Kalan süre yaklaşık %12/saat tüketim varsayımıyla hesaplanır.</p>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric">
+              <span class="metric-icon temperature-icon" aria-hidden="true">°</span>
+              <div><span class="metric-label">Pil sıcaklığı</span><strong id="temperature-value">Erişilemiyor</strong></div>
+            </div>
+            <div class="metric">
+              <span class="metric-icon time-icon" aria-hidden="true">◷</span>
+              <div><span class="metric-label" id="remaining-label">Tahmini kalan süre</span><strong id="remaining-time">—</strong></div>
+            </div>
+          </div>
+
+          <div class="instant-tip" aria-live="polite">
+            <span class="instant-tip-icon" aria-hidden="true">✦</span>
+            <div><strong id="instant-tip-title">Anlık öneri</strong><p id="instant-tip-copy">Pil durumuna göre öneri hazırlanıyor.</p></div>
+          </div>
+        </article>
+
+        <article class="card estimate-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">ANLIK DURUMA GÖRE</p>
+              <h2>Pil ömrü tahmini</h2>
+            </div>
+            <span class="sparkle" aria-hidden="true">✳</span>
+          </div>
+          <p class="section-copy">Yalnızca şu anki pil yüzdesini kullanır; geçmiş kullanım verisi gerekmez.</p>
+
+          <div class="forecast">
+            <div class="forecast-top">
+              <div><span class="metric-label">2 yıl sonrası için kaba tahmin</span><strong class="forecast-value" id="forecast-value">—</strong></div>
+              <span class="forecast-badge">varsayımsal</span>
+            </div>
+            <div class="forecast-track"><span id="forecast-bar"></span></div>
+            <p id="forecast-note">Kaba senaryo: anlık şarjı gün içindeki tüketimin göstergesi sayar; en az günde 0,2 tam döngü ve her 500 döngüde %20 kapasite kaybı varsayar.</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="card history-card" aria-label="Pil değişim geçmişi">
+        <div class="card-heading">
+          <div><p class="eyebrow">BU CİHAZDA KAYITLI</p><h2>Pil değişim trendi</h2></div>
+          <button class="clear-history" id="clear-history" type="button">Geçmişi temizle</button>
+        </div>
+        <div class="history-summary">
+          <div><span class="metric-label">Son ölçümlere göre</span><strong id="trend-rate">Yeterli ölçüm bekleniyor</strong></div>
+          <span class="history-count" id="history-count">0 ölçüm</span>
+        </div>
+        <svg class="history-chart" viewBox="0 0 600 150" role="img" aria-labelledby="history-chart-title history-chart-desc">
+          <title id="history-chart-title">Pil yüzdesi değişim grafiği</title>
+          <desc id="history-chart-desc">Grafik, bu uygulama açıkken alınan pil yüzdesi ölçümlerini gösterir.</desc>
+          <line x1="30" y1="20" x2="30" y2="125" class="chart-axis"></line>
+          <line x1="30" y1="125" x2="585" y2="125" class="chart-axis"></line>
+          <line x1="30" y1="72" x2="585" y2="72" class="chart-gridline"></line>
+          <text x="2" y="24" class="chart-label">100%</text>
+          <text x="8" y="76" class="chart-label">50%</text>
+          <text x="16" y="129" class="chart-label">0%</text>
+          <polyline id="history-line" class="chart-line" points=""></polyline>
+          <circle id="history-dot" class="chart-dot" cx="30" cy="125" r="5" hidden></circle>
+        </svg>
+        <p class="history-caption" id="history-caption" aria-live="polite">Gerçek ölçüm yalnızca tarayıcı pil verisini destekliyorsa alınır. Kayıtlar bu cihazda saklanır.</p>
+      </section>
+
+      <section class="lower-grid">
+        <article class="card tips-card">
+          <div class="card-heading">
+            <div><p class="eyebrow">BUGÜNÜN ÖNERİLERİ</p><h2>Piline nefes aldır</h2></div>
+            <span class="tip-count" id="tip-count">0 / 3</span>
+          </div>
+          <p class="section-copy">Bu adımlar öneridir; uygulama ayarlarını senin yerine değiştiremez.</p>
+          <div class="tip-list">
+            <label class="tip-item"><input type="checkbox" class="tip-check"><span class="checkmark"></span><span><strong>Ekran parlaklığını azalt</strong><small>Özellikle uzun süre dışarıda değilsen.</small></span><span class="tip-arrow">↗</span></label>
+            <label class="tip-item"><input type="checkbox" class="tip-check"><span class="checkmark"></span><span><strong>Arka plan yenilemeyi gözden geçir</strong><small>Kullanmadığın uygulamalarda kapat.</small></span><span class="tip-arrow">↗</span></label>
+            <label class="tip-item"><input type="checkbox" class="tip-check"><span class="checkmark"></span><span><strong>Güç tasarrufunu aç</strong><small>Cihazının pil ayarlarından etkinleştir.</small></span><span class="tip-arrow">↗</span></label>
+          </div>
+        </article>
+
+        <article class="card charging-card">
+          <div class="card-heading">
+            <div><p class="eyebrow">ŞARJ ALIŞKANLIĞI</p><h2>Akıllı şarj notu</h2></div>
+            <span class="charging-icon" aria-hidden="true">⌁</span>
+          </div>
+          <div class="charge-callout">
+            <div class="charge-ring"><span>80<small>%</small></span></div>
+            <div><strong>Şarj sınırını ayarlamayı düşün</strong><p>Bazı telefonlarda şarj sınırı veya optimize edilmiş şarj özelliği bulunur. Cihazının pil ayarlarından kontrol et.</p></div>
+          </div>
+          <p class="notice"><strong>Bu uygulama şarjı durduramaz.</strong> iOS ve web tarayıcıları şarjı %80’de kesmeye ya da daha sonra yeniden başlatmaya izin vermez. Sınır ayarı cihaz üreticisinin özelliği olmalıdır.</p>
+        </article>
+      </section>
+
+      <section class="card info-card">
+        <div class="info-heading"><span class="info-icon" aria-hidden="true">i</span><div><h2>Önemli cihaz sınırları</h2><p>PilPusula bir web uygulamasıdır; cihazın işletim sistemi üzerinde yönetici yetkisi yoktur.</p></div></div>
+        <div class="limits-grid">
+          <div><strong>Arka plan uygulamaları</strong><p>Uygulamaları göremez veya kapatamaz. Pil tüketimini cihazının kendi Pil ayarlarından inceleyebilirsin.</p></div>
+          <div><strong>Sıcaklık ve pil sağlığı</strong><p>Tarayıcı bu değerleri paylaşmazsa uygulama ölçüm uydurmaz. İki yıllık görünüm yalnızca yaklaşık bir senaryodur.</p></div>
+          <div><strong>Kurulum</strong><p>HTTPS bağlantısını aç. iPhone'da Safari → Paylaş → Ana Ekrana Ekle; Windows'ta Chrome/Edge → Uygulamayı yükle. Xcode gerekmez.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>✦ PilPusula</span><span>Gerçek cihaz ölçümü değildir; tahminleri pil ayarlarınla karşılaştır.</span></footer>
+  </div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
